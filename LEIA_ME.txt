@@ -1,0 +1,85 @@
+TRABALHO DE SOFTWARE BASICO — BUFFER OVERFLOW EM x86-64
+=======================================================
+
+1. OBJETIVO
+
+Demonstrar, em um ambiente de laboratorio, como uma entrada sem verificacao
+de tamanho pode ultrapassar um vetor local na stack, sobrescrever dados de
+controle e alterar o fluxo de execucao. O experimento utiliza uma senha
+ficticia, armazenada na regiao de dados estaticos do programa.
+
+2. ARQUIVOS
+
+programaRuim.c  Programa C vulneravel utilizado no experimento.
+programaRuim    Executavel compilado.
+payload.s       Rotina Assembly x86-64 e dados usados no experimento.
+payload.bin     Representacao binaria da secao .text de payload.s.
+Makefile        Regras de compilacao dos arquivos.
+LEIA_ME.txt     Este documento.
+Integrantes.txt Nome dos integrantes do trabalho.
+
+3. PROGRAMA EM C
+
+A variavel estatica senha_base contem a string ficticia "senha123".
+A funcao valida_senha() declara um vetor local senha[32] e utiliza
+scanf("%s", senha), sem limitar o numero de caracteres recebidos.
+A comparacao normal entre as strings e realizada por strcmp().
+O codigo C nao inclui uma chamada adicional para imprimir a senha estatica.
+
+4. CONCEITOS DE ASSEMBLY E MEMORIA
+
+O programa utiliza a arquitetura x86-64 do Linux. O vetor local fica na
+stack; a senha estatica fica na secao de dados do executavel. A instrucao
+call armazena um endereco de retorno, que e recuperado por ret.
+
+A rotina Assembly do experimento usa a chamada de sistema write para escrever
+uma sequencia de oito bytes na saida padrao e, em seguida, exit para encerrar
+o processo. Os bytes 0x42 representam o caractere 'B' usado como marcador.
+
+O Makefile inclui opcoes que facilitam a observacao do comportamento em um
+laboratorio. Essas opcoes reduzem protecoes e NAO devem ser usadas em
+programas de producao.
+
+5. COMPILACAO
+
+No diretorio dos arquivos, execute:
+
+    make
+
+Para inspecionar o codigo Assembly gerado pelo compilador:
+
+    objdump -d -M att programaRuim
+
+Para inspecionar a rotina Assembly separada:
+
+    objdump -d -M att payload.o
+
+6. RESULTADO OBSERVADO
+
+Em 14/10/2026, o experimento foi executado no notebook Linux x86-64 com GDB.
+O terminal exibiu:
+
+    Digite a senha: senha123
+    [Inferior 1 (process 41050) exited normally]
+
+A saida foi produzida durante a execucao do programa, sem uma chamada manual
+a write() pelo GDB nesse teste final. O encerramento normal e consistente
+com a rotina Assembly que solicita a chamada de sistema exit.
+
+O resultado foi observado no ambiente testado; nao deve ser interpretado
+como garantia de funcionamento em outros computadores ou compilacoes.
+
+7. LIMITACOES E SEGURANCA
+
+O experimento depende da arquitetura, da disposicao da memoria e das opcoes
+de compilacao e depuracao. Enderecos virtuais podem mudar entre ambientes e
+execucoes. O arquivo payload.bin e especifico do laboratorio analisado.
+
+O objetivo e exclusivamente academico, em um programa local criado para o
+exercicio. A vulnerabilidade demonstra por que funcoes de leitura devem
+respeitar os limites dos vetores. Uma alternativa segura para entrada de
+texto seria usar uma leitura com limite, como fgets().
+
+8. INTEGRANTES
+
+Pedro Stahel de Azevedo
